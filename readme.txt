@@ -20,7 +20,6 @@ cl.duoc.impulsopyme
   model/                     Entidades de dominio, herencia e interfaz Facturable.
   conexion/                  Configuración centralizada de conexión JDBC (MySQL).
   dao/                       Interfaces DAO, implementaciones JDBC y PersistenciaException.
-  service/                   Reglas de negocio (unicidad, límites R2/R3, estados).
   controller/                Controlador JavaFX de la ventana principal.
 resources/cl/duoc/impulsopyme/view
   main-view.fxml             Interfaz gráfica principal.
