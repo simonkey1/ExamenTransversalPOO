@@ -546,13 +546,11 @@ public class MainController {
 
     private void mostrarMensaje(String texto, TipoMensaje tipo) {
         lblMensaje.setText(texto);
+        lblMensaje.getStyleClass().removeAll("mensaje-exito", "mensaje-error", "mensaje-info");
         switch (tipo) {
-            case EXITO -> lblMensaje.setStyle(
-                    "-fx-padding: 8 12 8 12; -fx-background-color: #dcfce7; -fx-text-fill: #166534; -fx-background-radius: 4;");
-            case ERROR -> lblMensaje.setStyle(
-                    "-fx-padding: 8 12 8 12; -fx-background-color: #fee2e2; -fx-text-fill: #991b1b; -fx-background-radius: 4;");
-            case INFO -> lblMensaje.setStyle(
-                    "-fx-padding: 8 12 8 12; -fx-background-color: #dbeafe; -fx-text-fill: #1e40af; -fx-background-radius: 4;");
+            case EXITO -> lblMensaje.getStyleClass().add("mensaje-exito");
+            case ERROR -> lblMensaje.getStyleClass().add("mensaje-error");
+            case INFO -> lblMensaje.getStyleClass().add("mensaje-info");
         }
     }
 

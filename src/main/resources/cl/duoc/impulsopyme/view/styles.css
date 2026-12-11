@@ -1,0 +1,58 @@
+.titulo-app {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.subtitulo-cupos {
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+}
+
+.panel-formulario {
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 4;
+    -fx-padding: 12;
+    -fx-background-color: #f8fafc;
+}
+
+.titulo-formulario {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.subtitulo-seccion {
+    -fx-font-weight: bold;
+    -fx-text-fill: #334155;
+}
+
+.btn-primario {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+}
+
+.btn-peligro {
+    -fx-background-color: #dc2626;
+    -fx-text-fill: white;
+}
+
+.mensaje-barra {
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 4;
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #1e293b;
+}
+
+.mensaje-exito {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #166534;
+}
+
+.mensaje-error {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #991b1b;
+}
+
+.mensaje-info {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1e40af;
+}
