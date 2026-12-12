@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Impulso Pyme — Presentación Técnica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* =========================================================
+           DESIGN TOKENS — 3 CAPAS (Primitivos -> Semánticos -> Componentes)
+           Tema oscuro tecnológico alineado a styles.css (#2563EB)
+           ========================================================= */
+        :root {
+            /* 1. Primitive Tokens */
+            --primitive-slate-950: #070B14;
+            --primitive-slate-900: #0F172A;
+            --primitive-slate-800: #1E293B;
+            --primitive-slate-700: #334155;
+            --primitive-slate-600: #475569;
+            --primitive-slate-400: #94A3B8;
+            --primitive-slate-200: #E2E8F0;
+            --primitive-white: #F8FAFC;
+
+            --primitive-blue-600: #2563EB;
+            --primitive-blue-500: #3B82F6;
+            --primitive-blue-400: #60A5FA;
+            --primitive-cyan-400: #38BDF8;
+            --primitive-emerald-500: #10B981;
+            --primitive-emerald-400: #34D399;
+            --primitive-amber-500: #F59E0B;
+            --primitive-amber-400: #FBBF24;
+            --primitive-red-500: #EF4444;
+            --primitive-violet-400: #A78BFA;
+
+            --primitive-gradient-primary: linear-gradient(135deg, var(--primitive-blue-400), var(--primitive-cyan-400));
+            --primitive-gradient-emerald: linear-gradient(135deg, var(--primitive-emerald-400), var(--primitive-cyan-400));
+            --primitive-gradient-bg: radial-gradient(circle at 18% 15%, rgba(59, 130, 246, 0.16), transparent 46%),
+                                     radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.12), transparent 45%),
+                                     var(--primitive-slate-950);
+
+            /* 2. Semantic Tokens */
+            --color-background: var(--primitive-slate-950);
+            --color-surface: var(--primitive-slate-900);
+            --color-surface-elevated: var(--primitive-slate-800);
+            --color-border: var(--primitive-slate-700);
+            --color-text: var(--primitive-white);
+            --color-text-secondary: var(--primitive-slate-200);
+            --color-text-muted: var(--primitive-slate-400);
+
+            --color-primary: var(--primitive-blue-600);
+            --color-primary-light: var(--primitive-blue-400);
+            --color-accent: var(--primitive-cyan-400);
+            --color-success: var(--primitive-emerald-500);
+            --color-success-light: var(--primitive-emerald-400);
+            --color-warning: var(--primitive-amber-500);
+            --color-warning-light: var(--primitive-amber-400);
+            --color-danger: var(--primitive-red-500);
+            --color-interface: var(--primitive-violet-400);
+
+            --typography-font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            --typography-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+            --typography-font-mono: 'JetBrains Mono', Consolas, monospace;
+
+            /* 3. Component Tokens */
+            --slide-bg: var(--primitive-gradient-bg);
+            --slide-padding: clamp(22px, 3vw, 44px);
+            --card-bg: rgba(15, 23, 42, 0.88);
+            --card-bg-elevated: rgba(30, 41, 59, 0.78);
+            --card-border: rgba(59, 130, 246, 0.28);
+            --card-radius: 14px;
+
+            --svg-node-bg: var(--primitive-slate-900);
+            --svg-node-header: var(--primitive-slate-800);
+            --svg-node-border: var(--primitive-blue-500);
+            --svg-interface-border: var(--primitive-violet-400);
+            --svg-db-border: var(--primitive-emerald-500);
+            --svg-arrow: var(--primitive-cyan-400);
+            --svg-line-muted: var(--primitive-slate-400);
+        }
+
+        /* =========================================================
+           BASE & 16:9 DECK LAYOUT
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--typography-font-body);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--primitive-gradient-primary);
+            transition: width 0.35s ease;
+            z-index: 1000;
+        }
+
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            }
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--slide-padding) var(--slide-padding) calc(var(--slide-padding) + 28px);
+            background: var(--slide-bg);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            max-width: 1180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: clamp(10px, 1.5vh, 18px);
+            overflow: hidden;
+        }
+
+        .slide-content.centered {
+            align-items: center;
+            text-align: center;
+        }
+
+        /* =========================================================
+           TYPOGRAPHY & HEADER
+           ========================================================= */
+        h1, h2, h3 {
+            font-family: var(--typography-font-heading);
+            letter-spacing: -0.02em;
+        }
+
+        .slide-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .eyebrow {
+            font-family: var(--typography-font-mono);
+            font-size: clamp(10px, 1vw, 12px);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        .slide-title-hero {
+            font-size: clamp(32px, 4.8vw, 62px);
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.08;
+        }
+
+        .slide-heading {
+            font-size: clamp(22px, 2.7vw, 34px);
+            color: var(--color-text);
+            line-height: 1.15;
+        }
+
+        .slide-subtitle {
+            font-size: clamp(12px, 1.25vw, 16px);
+            color: var(--color-text-muted);
+            line-height: 1.45;
+            max-width: 78ch;
+        }
+
+        code {
+            font-family: var(--typography-font-mono);
+            font-size: 0.9em;
+            color: var(--color-accent);
+            background: rgba(59, 130, 246, 0.14);
+            padding: 1px 6px;
+            border-radius: 5px;
+        }
+
+        /* =========================================================
+           REUSABLE CARDS, BADGES & GRIDS
+           ========================================================= */
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .badge {
+            font-family: var(--typography-font-mono);
+            font-size: clamp(10px, 1vw, 12px);
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--card-border);
+            background: rgba(59, 130, 246, 0.14);
+            color: var(--color-text-secondary);
+        }
+
+        .badge.emerald {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--color-success-light);
+        }
+
+        .badge.amber {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--color-warning-light);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: clamp(12px, 1.5vw, 18px);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card.accent-left {
+            border-left: 4px solid var(--color-primary-light);
+        }
+
+        .card.emerald-left {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .card.amber-left {
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .card h3 {
+            font-size: clamp(13px, 1.3vw, 16px);
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card p, .card li {
+            font-size: clamp(11px, 1.05vw, 13.5px);
+            color: var(--color-text-secondary);
+            line-height: 1.42;
+        }
+
+        .card ul {
+            padding-left: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(12px, 1.8vw, 22px);
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .grid-2-weighted {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: clamp(12px, 1.8vw, 22px);
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(10px, 1.3vw, 16px);
+            width: 100%;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(10px, 1.3vw, 16px);
+            width: 100%;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: clamp(12px, 1.6vw, 20px);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .metric-value {
+            font-family: var(--typography-font-heading);
+            font-size: clamp(24px, 3vw, 40px);
+            font-weight: 700;
+            background: var(--primitive-gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .metric-value.emerald {
+            background: var(--primitive-gradient-emerald);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            font-size: clamp(11px, 1vw, 13px);
+            color: var(--color-text);
+            font-weight: 600;
+        }
+
+        .metric-desc {
+            font-size: clamp(10px, 0.9vw, 12px);
+            color: var(--color-text-muted);
+        }
+
+        .tag-code {
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--color-primary);
+            color: var(--color-text);
+        }
+
+        .tag-code.emerald {
+            background: var(--color-success);
+            color: var(--color-background);
+        }
+
+        .tag-code.amber {
+            background: var(--color-warning);
+            color: var(--color-background);
+        }
+
+        /* =========================================================
+           CODE & TREE BLOCKS
+           ========================================================= */
+        .code-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--card-radius);
+            padding: clamp(12px, 1.4vw, 16px);
+            font-family: var(--typography-font-mono);
+            font-size: clamp(10px, 0.95vw, 12.2px);
+            line-height: 1.5;
+            color: var(--color-text-secondary);
+            overflow: hidden;
+            white-space: pre;
+        }
+
+        .kw { color: var(--color-primary-light); font-weight: 600; }
+        .al { color: var(--color-warning-light); font-weight: 600; }
+        .tb { color: var(--color-success-light); font-weight: 600; }
+        .cm { color: var(--color-text-muted); }
+
+        .folder-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .folder-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .folder-name {
+            font-family: var(--typography-font-mono);
+            font-size: clamp(11px, 1vw, 12.5px);
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+
+        .folder-desc {
+            font-size: clamp(10px, 0.92vw, 12px);
+            color: var(--color-text-secondary);
+            line-height: 1.35;
+        }
+
+        /* =========================================================
+           SVG DIAGRAM CONTAINERS & STYLES
+           ========================================================= */
+        .diagram-frame {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: clamp(8px, 1vw, 14px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .diagram-svg {
+            width: 100%;
+            height: 100%;
+            max-height: 58vh;
+            display: block;
+        }
+
+        .svg-box {
+            fill: var(--svg-node-bg);
+            stroke: var(--svg-node-border);
+            stroke-width: 1.8;
+            rx: 10;
+        }
+
+        .svg-box-interface {
+            fill: var(--svg-node-bg);
+            stroke: var(--svg-interface-border);
+            stroke-width: 2;
+            stroke-dasharray: 6 4;
+            rx: 10;
+        }
+
+        .svg-box-db {
+            fill: var(--svg-node-bg);
+            stroke: var(--svg-db-border);
+            stroke-width: 1.8;
+            rx: 10;
+        }
+
+        .svg-header {
+            fill: var(--svg-node-header);
+        }
+
+        .svg-title {
+            fill: var(--color-text);
+            font-family: var(--typography-font-heading);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .svg-stereotype {
+            fill: var(--color-interface);
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .svg-stereotype-accent {
+            fill: var(--color-accent);
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .svg-stereotype-db {
+            fill: var(--color-success-light);
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .svg-text {
+            fill: var(--color-text-secondary);
+            font-family: var(--typography-font-mono);
+            font-size: 11.5px;
+        }
+
+        .svg-text-muted {
+            fill: var(--color-text-muted);
+            font-family: var(--typography-font-body);
+            font-size: 11px;
+        }
+
+        .svg-key-pk {
+            fill: var(--color-warning-light);
+            font-family: var(--typography-font-mono);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .svg-key-fk {
+            fill: var(--color-accent);
+            font-family: var(--typography-font-mono);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .svg-divider {
+            stroke: var(--color-border);
+            stroke-width: 1.2;
+        }
+
+        .svg-line {
+            stroke: var(--svg-arrow);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .svg-line-dashed {
+            stroke: var(--svg-interface-border);
+            stroke-width: 2;
+            stroke-dasharray: 6 4;
+            fill: none;
+        }
+
+        .svg-line-db {
+            stroke: var(--svg-db-border);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .svg-pill-bg {
+            fill: var(--primitive-slate-800);
+            stroke: var(--color-border);
+            stroke-width: 1;
+            rx: 6;
+        }
+
+        .svg-pill-text {
+            fill: var(--color-text);
+            font-family: var(--typography-font-mono);
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           TIMELINE (SLIDE 9) & CHART (SLIDE 10)
+           ========================================================= */
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            width: 100%;
+        }
+
+        .state-step {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 14px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .state-step.final {
+            border-color: rgba(16, 185, 129, 0.55);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .state-num {
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            color: var(--color-accent);
+            font-weight: 700;
+        }
+
+        .state-step.final .state-num {
+            color: var(--color-success-light);
+        }
+
+        .state-name {
+            font-family: var(--typography-font-heading);
+            font-size: clamp(15px, 1.5vw, 19px);
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: clamp(230px, 44vh, 340px);
+        }
+
+        .chart-wrap {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .fallback-bars {
+            display: none;
+            flex-direction: column;
+            justify-content: space-around;
+            height: 100%;
+            gap: 8px;
+            padding-top: 6px;
+        }
+
+        .fallback-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 74px;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .fallback-track {
+            background: var(--color-surface-elevated);
+            border-radius: 6px;
+            height: 18px;
+            overflow: hidden;
+        }
+
+        .fallback-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: var(--primitive-gradient-primary);
+        }
+
+        .fallback-fill.emerald {
+            background: var(--primitive-gradient-emerald);
+        }
+
+        /* =========================================================
+           DEMO STEPS (SLIDE 12)
+           ========================================================= */
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+        }
+
+        .demo-step {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--card-radius);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left;
+        }
+
+        .demo-step-num {
+            font-family: var(--typography-font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+
+        /* =========================================================
+           ANIMATIONS
+           ========================================================= */
+        .slide.active .animate-fade-up {
+            animation: fadeUp 0.5s ease-out both;
+        }
+
+        .slide.active .animate-stagger > * {
+            opacity: 0;
+            animation: fadeUp 0.45s ease-out forwards;
+        }
+
+        .slide.active .animate-stagger > *:nth-child(1) { animation-delay: 0.05s; }
+        .slide.active .animate-stagger > *:nth-child(2) { animation-delay: 0.12s; }
+        .slide.active .animate-stagger > *:nth-child(3) { animation-delay: 0.19s; }
+        .slide.active .animate-stagger > *:nth-child(4) { animation-delay: 0.26s; }
+        .slide.active .animate-stagger > *:nth-child(5) { animation-delay: 0.33s; }
+        .slide.active .animate-stagger > *:nth-child(6) { animation-delay: 0.40s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           NAVIGATION CONTROLS
+           ========================================================= */
+        .nav-controls {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--color-text);
+            min-width: 34px;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: var(--typography-font-body);
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(59, 130, 246, 0.28);
+            border-color: var(--color-primary-light);
+        }
+
+        .slide-counter {
+            font-family: var(--typography-font-mono);
+            font-size: 12px;
+            color: var(--color-text-muted);
+            min-width: 56px;
+            text-align: center;
+        }
+
+        .nav-sep {
+            width: 1px;
+            height: 18px;
+            background: var(--color-border);
+        }
+
+        /* =========================================================
+           RESPONSIVE & PRINT (PDF EXPORT)
+           ========================================================= */
+        @media (max-width: 900px) {
+            .grid-2, .grid-2-weighted, .grid-3, .grid-4, .timeline, .demo-grid, .folder-list {
+                grid-template-columns: 1fr;
+            }
+            .slide {
+                overflow-y: auto;
+                justify-content: flex-start;
+            }
+        }
+
+        @page {
+            size: 13.333in 7.5in;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                overflow: visible;
+                background: var(--color-background);
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .progress-bar, .nav-controls {
+                display: none !important;
+            }
+            .slide-deck {
+                position: static;
+                width: auto;
+                height: auto;
+                max-width: none;
+                max-height: none;
+                overflow: visible;
+                box-shadow: none;
+            }
+            .slide {
+                position: relative !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+                width: 13.333in;
+                height: 7.5in;
+                page-break-after: always;
+                break-after: page;
+                padding: 36px 42px;
+            }
+            .slide * {
+                animation: none !important;
+                opacity: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-deck" id="slideDeck">
+
+        <!-- =====================================================
+             SLIDE 1: PORTADA
+             ===================================================== -->
+        <section class="slide active">
+            <div class="slide-content centered animate-fade-up">
+                <span class="eyebrow">Examen Transversal · Programación Orientada a Objetos</span>
+                <h1 class="slide-title-hero">Academia Impulso Pyme</h1>
+                <p class="slide-subtitle">
+                    Sistema de escritorio para la gestión de participantes, inscripciones de cursos y talleres,
+                    control de estados, cupos activos y cálculo polimórfico de aranceles.
+                </p>
+                <div class="badge-row">
+                    <span class="badge">Java 21</span>
+                    <span class="badge">JavaFX 21.0.5</span>
+                    <span class="badge">Maven</span>
+                    <span class="badge emerald">MySQL 8 · JDBC</span>
+                    <span class="badge amber">Arquitectura MVC + DAO</span>
+                </div>
+                <div class="card" style="margin-top: 12px; min-width: 360px; align-items: center;">
+                    <h3>Integrantes del Equipo</h3>
+                    <p><strong>Cristóbal Gómez</strong> &nbsp;·&nbsp; <strong>Matías Franco</strong></p>
+                    <p style="font-size: 12px; color: var(--color-text-muted);">Repositorio: <code>ExamenTransversalPOO</code> · Commit <code>8547002</code></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 2: OBJETIVO Y ALCANCE
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">01 · Contexto y Alcance</span>
+                    <h2 class="slide-heading">Gestión integral de inscripciones con persistencia relacional</h2>
+                    <p class="slide-subtitle">
+                        Centraliza el registro de participantes y sus inscripciones en una aplicación de escritorio
+                        robusta, aplicando validaciones en dominio, controlador y base de datos.
+                    </p>
+                </div>
+
+                <div class="grid-4 animate-stagger">
+                    <div class="metric-card">
+                        <span class="metric-value">2</span>
+                        <span class="metric-label">Tipos de Inscripción</span>
+                        <span class="metric-desc"><code>Curso</code> y <code>Taller</code> con atributos propios</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value">4</span>
+                        <span class="metric-label">Estados Ordenados</span>
+                        <span class="metric-desc">Pendiente → Confirmada → En curso → Finalizada</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value emerald">15 / 10</span>
+                        <span class="metric-label">Cupos Activos (R3)</span>
+                        <span class="metric-desc">Tope simultáneo de Cursos y Talleres activos</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value emerald">Máx. 3</span>
+                        <span class="metric-label">Por Participante (R2)</span>
+                        <span class="metric-desc">Límite validado antes de registrar o reasignar</span>
+                    </div>
+                </div>
+
+                <div class="grid-2 animate-stagger">
+                    <div class="card accent-left">
+                        <h3>Problema que resuelve</h3>
+                        <p>
+                            Evita registros duplicados de RUT o código, errores manuales al calcular aranceles según
+                            modalidad o materiales, y sobreasignación de cupos por participante o tipo de actividad.
+                        </p>
+                    </div>
+                    <div class="card emerald-left">
+                        <h3>Solución implementada</h3>
+                        <p>
+                            Aplicación JavaFX con dos pestañas (<strong>Inscripciones</strong> y <strong>Participantes</strong>),
+                            hoja de estilo externa <code>styles.css</code>, capa JDBC con <code>PreparedStatement</code> y
+                            esquema MySQL 8 con integridad referencial y restricciones <code>CHECK</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 3: REGLAS DE DOMINIO Y NEGOCIO
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">02 · Reglas de Dominio y Negocio</span>
+                    <h2 class="slide-heading">Requisitos funcionales C1–C6, R2 y R3 cubiertos</h2>
+                </div>
+
+                <div class="grid-3 animate-stagger">
+                    <div class="card accent-left">
+                        <h3><span class="tag-code">C1</span> Herencia y Rangos</h3>
+                        <ul>
+                            <li>Actividad: <code>3..80</code> caracteres; Horas: <code>2..120</code>.</li>
+                            <li><strong>Curso</strong>: módulos <code>1..12</code> y modalidad <code>Presencial</code>, <code>Online</code> o <code>Hibrido</code>.</li>
+                            <li><strong>Taller</strong>: nivel <code>Basico</code>, <code>Intermedio</code> o <code>Avanzado</code> y materiales <code>Si</code>/<code>No</code>.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card accent-left">
+                        <h3><span class="tag-code">C2 / C3</span> Interfaz Facturable</h3>
+                        <ul>
+                            <li>Contrato común <code>calcularArancel()</code> y <code>generarResumenCobro()</code>.</li>
+                            <li>Polimorfismo directo desde la tabla y el diálogo <em>Ver resumen cobro</em>.</li>
+                            <li>Formateo en pesos chilenos (<code>es-CL</code>).</li>
+                        </ul>
+                    </div>
+
+                    <div class="card accent-left">
+                        <h3><span class="tag-code">C4</span> Entidad Participante</h3>
+                        <ul>
+                            <li>Relación <strong>1 a muchos</strong> con inscripciones.</li>
+                            <li><code>rut</code> (<code>^\d{7,8}-[0-9Kk]$</code>, único), nombre no vacío, correo válido y teléfono de <code>9</code> dígitos.</li>
+                            <li>Bloqueo al eliminar si tiene inscripciones.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card emerald-left">
+                        <h3><span class="tag-code emerald">C5</span> Código Único e Inmutable</h3>
+                        <ul>
+                            <li>Patrón estricto <code>^INS-\d{4}$</code> (ej. <code>INS-0001</code>).</li>
+                            <li>Atributo <code>final</code> en <code>Inscripcion</code> y <code>UNIQUE</code> en MySQL.</li>
+                            <li><code>txtCodigo</code> y <code>cbTipo</code> bloqueados en modo edición.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card emerald-left">
+                        <h3><span class="tag-code emerald">C6</span> Ciclo de Estados</h3>
+                        <ul>
+                            <li>Toda inscripción nace en <strong>Pendiente</strong>.</li>
+                            <li>Transición estricta paso a paso mediante <code>avanzarEstado()</code>.</li>
+                            <li>Al editar datos se preserva el estado persistido.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card amber-left">
+                        <h3><span class="tag-code amber">R2 / R3</span> Control de Cupos</h3>
+                        <ul>
+                            <li><strong>R2</strong>: máximo <strong>3 inscripciones</strong> por participante (validado al insertar y al reasignar).</li>
+                            <li><strong>R3</strong>: máximo <strong>15 Cursos</strong> y <strong>10 Talleres</strong> activos (<code>estado &lt;&gt; 'Finalizada'</code>).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 4: ESTRUCTURA DE CARPETAS DEL PROYECTO
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">03 · Organización del Código Fuente</span>
+                    <h2 class="slide-heading">Carpetas relevantes del repositorio y su función</h2>
+                </div>
+
+                <div class="grid-2-weighted">
+                    <div class="code-panel"><span class="tb">ExamenTransversalPOO/</span>
+├── <span class="al">pom.xml</span>                      <span class="cm"># Maven: Java 21, JavaFX, MySQL</span>
+├── <span class="al">readme.txt</span>                   <span class="cm"># Guía de ejecución y estructura</span>
+├── <span class="kw">scripts/</span>
+│   └── impulso_pyme_mysql.sql   <span class="cm"># Esquema BD, FK y CHECK</span>
+└── <span class="kw">src/main/</span>
+    ├── <span class="kw">java/cl/duoc/impulsopyme/</span>
+    │   ├── Launcher.java        <span class="cm"># Punto de entrada sin herencia FX</span>
+    │   ├── App.java             <span class="cm"># Carga main-view.fxml y Stage</span>
+    │   ├── <span class="kw">model/</span>               <span class="cm"># Dominio POO + Facturable</span>
+    │   ├── <span class="kw">conexion/</span>            <span class="cm"># ConexionBD (URL, credenciales)</span>
+    │   ├── <span class="kw">dao/</span>                 <span class="cm"># Interfaces + Impl JDBC + Excepción</span>
+    │   └── <span class="kw">controller/</span>          <span class="cm"># MainController (UI + R2/R3/C6)</span>
+    └── <span class="kw">resources/cl/duoc/impulsopyme/view/</span>
+        ├── main-view.fxml       <span class="cm"># Estructura visual JavaFX</span>
+        └── styles.css           <span class="cm"># Hoja de estilos desacoplada</span></div>
+
+                    <div class="folder-list animate-stagger">
+                        <div class="folder-item">
+                            <span class="folder-name">cl.duoc.impulsopyme/</span>
+                            <span class="folder-desc">Arranque de JavaFX: <code>Launcher</code> evita conflictos de módulos y <code>App</code> carga la escena principal.</span>
+                        </div>
+                        <div class="folder-item">
+                            <span class="folder-name">model/</span>
+                            <span class="folder-desc">Entidades puras (<code>Participante</code>, <code>Inscripcion</code>, <code>Curso</code>, <code>Taller</code>) e interfaz <code>Facturable</code> con validaciones.</span>
+                        </div>
+                        <div class="folder-item">
+                            <span class="folder-name">conexion/</span>
+                            <span class="folder-desc"><code>ConexionBD</code> centraliza URL (<code>localhost:3308/impulso_pyme</code>), usuario y apertura de conexiones JDBC.</span>
+                        </div>
+                        <div class="folder-item">
+                            <span class="folder-name">dao/</span>
+                            <span class="folder-desc">Contratos <code>ParticipanteDAO</code> e <code>InscripcionDAO</code>, sus <code>Impl</code> JDBC y <code>PersistenciaException</code>.</span>
+                        </div>
+                        <div class="folder-item">
+                            <span class="folder-name">controller/</span>
+                            <span class="folder-desc"><code>MainController</code> gestiona eventos de tablas/formularios y centraliza las reglas R2, R3, C5 y C6.</span>
+                        </div>
+                        <div class="folder-item">
+                            <span class="folder-name">resources/.../view/</span>
+                            <span class="folder-desc">Separa diseño y presentación: <code>main-view.fxml</code> (layout) y <code>styles.css</code> (clases CSS sin estilos inline).</span>
+                        </div>
+                        <div class="folder-item" style="grid-column: span 2;">
+                            <span class="folder-name">scripts/</span>
+                            <span class="folder-desc"><code>impulso_pyme_mysql.sql</code> crea la BD <code>impulso_pyme</code>, las 3 tablas, claves foráneas, restricciones <code>CHECK</code> y el catálogo inicial de tipos.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 5: ARQUITECTURA MVC + PATRÓN DAO (SVG)
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">04 · Diseño de Software</span>
+                    <h2 class="slide-heading">Arquitectura MVC + Patrón DAO</h2>
+                    <p class="slide-subtitle">
+                        Cada capa tiene una única responsabilidad: la Vista no ejecuta SQL, el Modelo no depende de JavaFX ni JDBC, y el Controlador orquesta flujo y reglas de negocio.
+                    </p>
+                </div>
+
+                <div class="diagram-frame">
+                    <svg class="diagram-svg" viewBox="0 0 1100 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de Arquitectura MVC y Patrón DAO">
+                        <defs>
+                            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-arrow)"/>
+                            </marker>
+                            <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-db-border)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- VISTA -->
+                        <g transform="translate(20, 40)">
+                            <rect class="svg-box" width="215" height="205"/>
+                            <rect class="svg-header" x="1" y="1" width="213" height="44" rx="9"/>
+                            <text class="svg-stereotype-accent" x="107" y="18" text-anchor="middle">VISTA (VIEW)</text>
+                            <text class="svg-title" x="107" y="36" text-anchor="middle">JavaFX + CSS</text>
+                            <line class="svg-divider" x1="0" y1="45" x2="215" y2="45"/>
+                            <text class="svg-text" x="14" y="72">• main-view.fxml</text>
+                            <text class="svg-text-muted" x="24" y="90">TabPane (Inscripciones /</text>
+                            <text class="svg-text-muted" x="24" y="105">Participantes), formularios</text>
+                            <text class="svg-text" x="14" y="132">• styles.css</text>
+                            <text class="svg-text-muted" x="24" y="150">Clases CSS desacopladas</text>
+                            <text class="svg-text-muted" x="24" y="165">(sin style inline)</text>
+                            <text class="svg-text" x="14" y="190">• App / Launcher</text>
+                        </g>
+
+                        <!-- CONTROLADOR -->
+                        <g transform="translate(295, 25)">
+                            <rect class="svg-box" width="245" height="235"/>
+                            <rect class="svg-header" x="1" y="1" width="243" height="44" rx="9"/>
+                            <text class="svg-stereotype-accent" x="122" y="18" text-anchor="middle">CONTROLADOR (CONTROLLER)</text>
+                            <text class="svg-title" x="122" y="36" text-anchor="middle">MainController</text>
+                            <line class="svg-divider" x1="0" y1="45" x2="245" y2="45"/>
+                            <text class="svg-text" x="14" y="70">• Eventos @FXML</text>
+                            <text class="svg-text-muted" x="24" y="87">Guardar, Editar, Eliminar,</text>
+                            <text class="svg-text-muted" x="24" y="102">Avanzar estado, Cobro</text>
+                            <text class="svg-text" x="14" y="127">• Reglas de Negocio</text>
+                            <text class="svg-text-muted" x="24" y="144">R2 (máx. 3) · R3 (15 / 10)</text>
+                            <text class="svg-text-muted" x="24" y="159">Unicidad RUT y código C5</text>
+                            <text class="svg-text" x="14" y="184">• ObservableList &amp; Alert</text>
+                            <text class="svg-text-muted" x="24" y="201">Actualiza tablas, lblCupos</text>
+                            <text class="svg-text-muted" x="24" y="216">y banner lblMensaje</text>
+                        </g>
+
+                        <!-- CAPA DAO -->
+                        <g transform="translate(600, 25)">
+                            <rect class="svg-box-db" width="240" height="235"/>
+                            <rect class="svg-header" x="1" y="1" width="238" height="44" rx="9"/>
+                            <text class="svg-stereotype-db" x="120" y="18" text-anchor="middle">PERSISTENCIA (DAO)</text>
+                            <text class="svg-title" x="120" y="36" text-anchor="middle">JDBC + Excepciones</text>
+                            <line class="svg-divider" x1="0" y1="45" x2="240" y2="45"/>
+                            <text class="svg-text" x="14" y="72">• ParticipanteDAO / Impl</text>
+                            <text class="svg-text-muted" x="24" y="89">CRUD + buscarPorRut / Id</text>
+                            <text class="svg-text" x="14" y="116">• InscripcionDAO / Impl</text>
+                            <text class="svg-text-muted" x="24" y="133">CRUD + INNER JOIN +</text>
+                            <text class="svg-text-muted" x="24" y="148">existeCodigo / contadores</text>
+                            <text class="svg-text" x="14" y="175">• ConexionBD</text>
+                            <text class="svg-text-muted" x="24" y="192">DriverManager (puerto 3308)</text>
+                            <text class="svg-text" x="14" y="218">• PersistenciaException</text>
+                        </g>
+
+                        <!-- MYSQL -->
+                        <g transform="translate(895, 65)">
+                            <rect class="svg-box-db" width="185" height="155"/>
+                            <rect class="svg-header" x="1" y="1" width="183" height="44" rx="9"/>
+                            <text class="svg-stereotype-db" x="92" y="18" text-anchor="middle">BASE DE DATOS</text>
+                            <text class="svg-title" x="92" y="36" text-anchor="middle">MySQL 8</text>
+                            <line class="svg-divider" x1="0" y1="45" x2="185" y2="45"/>
+                            <text class="svg-text" x="14" y="72">BD: impulso_pyme</text>
+                            <text class="svg-text-muted" x="14" y="96">• tipo_inscripcion</text>
+                            <text class="svg-text-muted" x="14" y="116">• participante</text>
+                            <text class="svg-text-muted" x="14" y="136">• inscripcion (CHECK)</text>
+                        </g>
+
+                        <!-- MODELO (BASE TRANSVERSAL) -->
+                        <g transform="translate(230, 290)">
+                            <rect class="svg-box-interface" width="665" height="68"/>
+                            <text class="svg-stereotype" x="332" y="22" text-anchor="middle">MODELO DE DOMINIO (MODEL) — COMPARTIDO POR CONTROLADOR Y DAO</text>
+                            <text class="svg-text" x="332" y="46" text-anchor="middle">Facturable (interfaz) · Participante · Inscripcion (abstracta) · InscripcionCurso · InscripcionTaller</text>
+                        </g>
+
+                        <!-- FLECHAS HORIZONTALES -->
+                        <line class="svg-line" x1="235" y1="130" x2="290" y2="130" marker-end="url(#arrowCyan)" marker-start="url(#arrowCyan)"/>
+                        <line class="svg-line" x1="540" y1="130" x2="595" y2="130" marker-end="url(#arrowCyan)" marker-start="url(#arrowCyan)"/>
+                        <line class="svg-line-db" x1="840" y1="142" x2="890" y2="142" marker-end="url(#arrowEmerald)" marker-start="url(#arrowEmerald)"/>
+
+                        <!-- FLECHAS HACIA EL MODELO -->
+                        <line class="svg-line-dashed" x1="417" y1="260" x2="417" y2="288" marker-end="url(#arrowCyan)"/>
+                        <line class="svg-line-dashed" x1="720" y1="260" x2="720" y2="288" marker-end="url(#arrowCyan)"/>
+
+                        <!-- ETIQUETAS SOBRE FLECHAS -->
+                        <rect class="svg-pill-bg" x="239" y="96" width="52" height="20"/>
+                        <text class="svg-pill-text" x="265" y="110" text-anchor="middle">FXML</text>
+                        <rect class="svg-pill-bg" x="542" y="96" width="54" height="20"/>
+                        <text class="svg-pill-text" x="569" y="110" text-anchor="middle">DAO</text>
+                        <rect class="svg-pill-bg" x="842" y="108" width="50" height="20"/>
+                        <text class="svg-pill-text" x="867" y="122" text-anchor="middle">SQL</text>
+                    </svg>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>Separación de responsabilidades</h3>
+                        <p>La UI cambia en <code>main-view.fxml</code> y <code>styles.css</code> sin tocar consultas JDBC ni reglas del modelo.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Bajo acoplamiento con interfaces</h3>
+                        <p><code>MainController</code> depende de <code>ParticipanteDAO</code> e <code>InscripcionDAO</code>, permitiendo cambiar el motor SQL sin reescribir la app.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Dominio autocontenido</h3>
+                        <p>Validaciones de formato/rango y fórmulas de arancel viven en <code>model/</code>, asegurando objetos siempre válidos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 6: DIAGRAMA DE CLASES E INTERFACES UML (SVG)
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">05 · Modelo Orientado a Objetos</span>
+                    <h2 class="slide-heading">Diagrama de Clases e Interfaces (UML)</h2>
+                    <p class="slide-subtitle">
+                        Herencia desde <code>Inscripcion</code>, contrato polimórfico <code>Facturable</code>, inmutabilidad en <code>codigo</code> y relación 1 a muchos con <code>Participante</code>.
+                    </p>
+                </div>
+
+                <div class="diagram-frame">
+                    <svg class="diagram-svg" viewBox="0 0 1120 465" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama UML de Clases e Interfaces">
+                        <defs>
+                            <!-- Triángulo hueco UML (Herencia / Realización) -->
+                            <marker id="umlTriangle" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+                                <path d="M 1 1 L 13 7 L 1 13 Z" fill="var(--color-background)" stroke="var(--svg-arrow)" stroke-width="1.6"/>
+                            </marker>
+                            <marker id="umlTriangleViolet" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+                                <path d="M 1 1 L 13 7 L 1 13 Z" fill="var(--color-background)" stroke="var(--svg-interface-border)" stroke-width="1.6"/>
+                            </marker>
+                            <marker id="umlAssoc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                                <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="var(--svg-db-border)" stroke-width="1.8"/>
+                            </marker>
+                        </defs>
+
+                        <!-- INTERFAZ FACTURABLE -->
+                        <g transform="translate(475, 10)">
+                            <rect class="svg-box-interface" width="320" height="86"/>
+                            <rect class="svg-header" x="1" y="1" width="318" height="36" rx="9"/>
+                            <text class="svg-stereotype" x="160" y="15" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+                            <text class="svg-title" x="160" y="31" text-anchor="middle">Facturable</text>
+                            <line class="svg-divider" x1="0" y1="37" x2="320" y2="37"/>
+                            <text class="svg-text" x="14" y="57">+ calcularArancel() : int</text>
+                            <text class="svg-text" x="14" y="75">+ generarResumenCobro() : String</text>
+                        </g>
+
+                        <!-- ENTIDAD PARTICIPANTE -->
+                        <g transform="translate(20, 140)">
+                            <rect class="svg-box-db" width="295" height="195"/>
+                            <rect class="svg-header" x="1" y="1" width="293" height="36" rx="9"/>
+                            <text class="svg-stereotype-db" x="147" y="15" text-anchor="middle">entidad (C4)</text>
+                            <text class="svg-title" x="147" y="31" text-anchor="middle">Participante</text>
+                            <line class="svg-divider" x1="0" y1="37" x2="295" y2="37"/>
+                            <text class="svg-text" x="14" y="57">- id : int</text>
+                            <text class="svg-text" x="14" y="74">- rut : String  (UNIQUE)</text>
+                            <text class="svg-text" x="14" y="91">- nombreCompleto : String</text>
+                            <text class="svg-text" x="14" y="108">- correo : String</text>
+                            <text class="svg-text" x="14" y="125">- telefono : String (9 díg.)</text>
+                            <line class="svg-divider" x1="0" y1="136" x2="295" y2="136"/>
+                            <text class="svg-text" x="14" y="156">+ getters / setters validados</text>
+                            <text class="svg-text" x="14" y="173">+ equals() / hashCode() (rut)</text>
+                            <text class="svg-text" x="14" y="188">+ toString() : String</text>
+                        </g>
+
+                        <!-- CLASE ABSTRACTA INSCRIPCION -->
+                        <g transform="translate(425, 130)">
+                            <rect class="svg-box" width="420" height="186"/>
+                            <rect class="svg-header" x="1" y="1" width="418" height="36" rx="9"/>
+                            <text class="svg-stereotype-accent" x="210" y="15" text-anchor="middle">&lt;&lt;abstract&gt;&gt; (C1, C5, C6)</text>
+                            <text class="svg-title" x="210" y="31" text-anchor="middle">Inscripcion</text>
+                            <line class="svg-divider" x1="0" y1="37" x2="420" y2="37"/>
+                            <text class="svg-text" x="14" y="56">- id : int  |  - final codigo : String (INS-XXXX)</text>
+                            <text class="svg-text" x="14" y="73">- nombreActividad : String (3..80) | - horasTotales : int (2..120)</text>
+                            <text class="svg-text" x="14" y="90">- estado : String | - participante : Participante</text>
+                            <line class="svg-divider" x1="0" y1="101" x2="420" y2="101"/>
+                            <text class="svg-text" x="14" y="120">+ avanzarEstado() : void  |  + estaActiva() : boolean</text>
+                            <text class="svg-text" x="14" y="137">+ restaurarEstado(String) : void | + getSiguienteEstado()</text>
+                            <text class="svg-text" x="14" y="154">+ generarResumenCobro() : String</text>
+                            <text class="svg-text" x="14" y="171">+ getTipo()* : String  |  # obtenerDetalleCalculo()* : String</text>
+                        </g>
+
+                        <!-- SUBCLASE INSCRIPCION CURSO -->
+                        <g transform="translate(360, 352)">
+                            <rect class="svg-box" width="350" height="106"/>
+                            <rect class="svg-header" x="1" y="1" width="348" height="28" rx="9"/>
+                            <text class="svg-title" x="175" y="20" text-anchor="middle">InscripcionCurso</text>
+                            <line class="svg-divider" x1="0" y1="29" x2="350" y2="29"/>
+                            <text class="svg-text" x="14" y="48">- cantidadModulos : int (1..12)</text>
+                            <text class="svg-text" x="14" y="64">- modalidad : String (Presencial|Online|Hibrido)</text>
+                            <line class="svg-divider" x1="0" y1="73" x2="350" y2="73"/>
+                            <text class="svg-text" x="14" y="92">+ calcularArancel() : int  |  + getTipo() : "Curso"</text>
+                        </g>
+
+                        <!-- SUBCLASE INSCRIPCION TALLER -->
+                        <g transform="translate(745, 352)">
+                            <rect class="svg-box" width="355" height="106"/>
+                            <rect class="svg-header" x="1" y="1" width="353" height="28" rx="9"/>
+                            <text class="svg-title" x="177" y="20" text-anchor="middle">InscripcionTaller</text>
+                            <line class="svg-divider" x1="0" y1="29" x2="355" y2="29"/>
+                            <text class="svg-text" x="14" y="48">- nivel : String (Basico|Intermedio|Avanzado)</text>
+                            <text class="svg-text" x="14" y="64">- incluyeMateriales : boolean (Si / No)</text>
+                            <line class="svg-divider" x1="0" y1="73" x2="355" y2="73"/>
+                            <text class="svg-text" x="14" y="92">+ calcularArancel() : int  |  + getTipo() : "Taller"</text>
+                        </g>
+
+                        <!-- LEYENDA POO -->
+                        <g transform="translate(20, 362)">
+                            <rect class="svg-pill-bg" width="295" height="90" rx="10"/>
+                            <text class="svg-stereotype-accent" x="14" y="20">PILARES POO APLICADOS</text>
+                            <text class="svg-text-muted" x="14" y="40">• Realización (línea punteada): Facturable</text>
+                            <text class="svg-text-muted" x="14" y="58">• Herencia (línea sólida): Curso / Taller</text>
+                            <text class="svg-text-muted" x="14" y="76">• Asociación 1 a 0..3: Participante → Inscripcion</text>
+                        </g>
+
+                        <!-- RELACIONES UML -->
+                        <!-- Realización: Inscripcion ..|> Facturable -->
+                        <line class="svg-line-dashed" x1="635" y1="130" x2="635" y2="98" marker-end="url(#umlTriangleViolet)"/>
+
+                        <!-- Asociacion: Participante 1 a 0..3 Inscripcion -->
+                        <line class="svg-line-db" x1="315" y1="226" x2="421" y2="226" marker-end="url(#umlAssoc)"/>
+                        <text class="svg-key-pk" x="326" y="216">1</text>
+                        <text class="svg-key-fk" x="386" y="216">0..3</text>
+                        <text class="svg-text-muted" x="368" y="244" text-anchor="middle">posee (R2)</text>
+
+                        <!-- Herencia: InscripcionCurso e InscripcionTaller extienden Inscripcion -->
+                        <path class="svg-line" d="M 535 352 L 535 334 L 635 334 L 635 318" marker-end="url(#umlTriangle)"/>
+                        <path class="svg-line" d="M 922 352 L 922 334 L 635 334"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 7: DIAGRAMA DE BASE DE DATOS (DER MYSQL 8)
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">06 · Persistencia Relacional (scripts/impulso_pyme_mysql.sql)</span>
+                    <h2 class="slide-heading">Diagrama de Base de Datos (DER — MySQL 8)</h2>
+                    <p class="slide-subtitle">
+                        Esquema <code>impulso_pyme</code> implementado con patrón de <strong>tabla única</strong> para la jerarquía de inscripciones, catálogo de tipos y entidad relacionada <code>participante</code>.
+                    </p>
+                </div>
+
+                <div class="diagram-frame">
+                    <svg class="diagram-svg" viewBox="0 0 1120 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama Entidad Relación MySQL 8">
+                        <defs>
+                            <marker id="fkArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-db-border)"/>
+                            </marker>
+                        </defs>
+
+                        <!-- TABLA TIPO_INSCRIPCION -->
+                        <g transform="translate(20, 45)">
+                            <rect class="svg-box-db" width="265" height="145"/>
+                            <rect class="svg-header" x="1" y="1" width="263" height="36" rx="9"/>
+                            <text class="svg-stereotype-db" x="132" y="15" text-anchor="middle">CATÁLOGO</text>
+                            <text class="svg-title" x="132" y="31" text-anchor="middle">tipo_inscripcion</text>
+                            <line class="svg-divider" x1="0" y1="37" x2="265" y2="37"/>
+                            <text class="svg-key-pk" x="14" y="60">PK  id_tipo : INT</text>
+                            <text class="svg-text" x="14" y="80">UQ  descripcion : VARCHAR(30)</text>
+                            <line class="svg-divider" x1="0" y1="94" x2="265" y2="94"/>
+                            <text class="svg-text-muted" x="14" y="114">Datos iniciales:</text>
+                            <text class="svg-text" x="14" y="132">(1, 'Curso') · (2, 'Taller')</text>
+                        </g>
+
+                        <!-- TABLA PARTICIPANTE -->
+                        <g transform="translate(20, 225)">
+                            <rect class="svg-box-db" width="265" height="170"/>
+                            <rect class="svg-header" x="1" y="1" width="263" height="36" rx="9"/>
+                            <text class="svg-stereotype-db" x="132" y="15" text-anchor="middle">ENTIDAD 1 : N</text>
+                            <text class="svg-title" x="132" y="31" text-anchor="middle">participante</text>
+                            <line class="svg-divider" x1="0" y1="37" x2="265" y2="37"/>
+                            <text class="svg-key-pk" x="14" y="59">PK  id : INT AUTO_INCREMENT</text>
+                            <text class="svg-text" x="14" y="79">UQ  rut : VARCHAR(12) NOT NULL</text>
+                            <text class="svg-text" x="14" y="99">    nombre_completo : VARCHAR(100)</text>
+                            <text class="svg-text" x="14" y="119">    correo : VARCHAR(100)</text>
+                            <text class="svg-text" x="14" y="139">    telefono : CHAR(9)</text>
+                            <text class="svg-text-muted" x="14" y="160">Constraint: uq_participante_rut</text>
+                        </g>
+
+                        <!-- TABLA INSCRIPCION (TABLA UNICA) -->
+                        <g transform="translate(390, 20)">
+                            <rect class="svg-box" width="420" height="380"/>
+                            <rect class="svg-header" x="1" y="1" width="418" height="38" rx="9"/>
+                            <text class="svg-stereotype-accent" x="210" y="15" text-anchor="middle">TABLA ÚNICA (SINGLE TABLE INHERITANCE)</text>
+                            <text class="svg-title" x="210" y="32" text-anchor="middle">inscripcion</text>
+                            <line class="svg-divider" x1="0" y1="39" x2="420" y2="39"/>
+
+                            <text class="svg-key-pk" x="16" y="61">PK  id : INT AUTO_INCREMENT</text>
+                            <text class="svg-text" x="16" y="81">UQ  codigo : VARCHAR(8) NOT NULL</text>
+                            <text class="svg-key-fk" x="16" y="101">FK  id_tipo : INT NOT NULL</text>
+                            <text class="svg-key-fk" x="16" y="121">FK  id_participante : INT NOT NULL</text>
+                            <text class="svg-text" x="16" y="141">    nombre_actividad : VARCHAR(80) NOT NULL</text>
+                            <text class="svg-text" x="16" y="161">    horas_totales : INT NOT NULL</text>
+                            <text class="svg-text" x="16" y="181">    estado : VARCHAR(20) NOT NULL</text>
+
+                            <line class="svg-divider" x1="0" y1="194" x2="420" y2="194"/>
+                            <text class="svg-stereotype-accent" x="16" y="212">SOLO CURSO (NULL EN TALLER)</text>
+                            <text class="svg-text" x="16" y="232">    cantidad_modulos : INT NULL</text>
+                            <text class="svg-text" x="16" y="252">    modalidad : VARCHAR(20) NULL</text>
+
+                            <line class="svg-divider" x1="0" y1="265" x2="420" y2="265"/>
+                            <text class="svg-stereotype-db" x="16" y="283">SOLO TALLER (NULL EN CURSO)</text>
+                            <text class="svg-text" x="16" y="303">    nivel : VARCHAR(20) NULL</text>
+                            <text class="svg-text" x="16" y="323">    incluye_materiales : BOOLEAN NULL</text>
+
+                            <line class="svg-divider" x1="0" y1="336" x2="420" y2="336"/>
+                            <text class="svg-text-muted" x="16" y="355">Claves: pk_inscripcion · uq_inscripcion_codigo</text>
+                            <text class="svg-text-muted" x="16" y="371">FK: fk_inscripcion_tipo · fk_inscripcion_participante</text>
+                        </g>
+
+                        <!-- CONSTRAINTS CHECK PANEL -->
+                        <g transform="translate(845, 45)">
+                            <rect class="svg-pill-bg" width="255" height="315" rx="12"/>
+                            <text class="svg-stereotype-accent" x="16" y="28">RESTRICCIONES CHECK</text>
+                            <line class="svg-divider" x1="12" y1="38" x2="243" y2="38"/>
+                            <text class="svg-text" x="16" y="64">ck_inscripcion_horas</text>
+                            <text class="svg-text-muted" x="16" y="80">horas_totales BETWEEN 2 AND 120</text>
+
+                            <text class="svg-text" x="16" y="114">ck_inscripcion_estado</text>
+                            <text class="svg-text-muted" x="16" y="130">IN ('Pendiente','Confirmada',</text>
+                            <text class="svg-text-muted" x="16" y="145">'En curso','Finalizada')</text>
+
+                            <text class="svg-text" x="16" y="179">ck_inscripcion_modulos</text>
+                            <text class="svg-text-muted" x="16" y="195">NULL OR BETWEEN 1 AND 12</text>
+
+                            <text class="svg-text" x="16" y="229">ck_inscripcion_modalidad</text>
+                            <text class="svg-text-muted" x="16" y="245">'Presencial','Online','Hibrido'</text>
+
+                            <text class="svg-text" x="16" y="279">ck_inscripcion_nivel</text>
+                            <text class="svg-text-muted" x="16" y="295">'Basico','Intermedio','Avanzado'</text>
+                        </g>
+
+                        <!-- RELACIONES FK -->
+                        <path class="svg-line-db" d="M 285 96 L 340 96 L 340 118 L 386 118" marker-end="url(#fkArrow)"/>
+                        <text class="svg-key-pk" x="294" y="88">1</text>
+                        <text class="svg-key-fk" x="358" y="110">N</text>
+
+                        <path class="svg-line-db" d="M 285 280 L 340 280 L 340 138 L 386 138" marker-end="url(#fkArrow)"/>
+                        <text class="svg-key-pk" x="294" y="272">1</text>
+                        <text class="svg-key-fk" x="358" y="156">N</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 8: ¿POR QUÉ USAMOS INNER JOIN?
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">07 · Profundización SQL (InscripcionDAOImpl.java)</span>
+                    <h2 class="slide-heading">¿Por qué usamos <code>INNER JOIN</code> y alias <code>i.</code>, <code>t.</code>, <code>p.</code>?</h2>
+                </div>
+
+                <div class="grid-2-weighted">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="code-panel"><span class="cm">-- SQL_BASE (InscripcionDAOImpl.java, líneas 27-34)</span>
+<span class="kw">SELECT</span> <span class="al">i.</span>id, <span class="al">i.</span>codigo, <span class="al">t.</span>descripcion <span class="kw">AS</span> tipo,
+       <span class="al">i.</span>nombre_actividad, <span class="al">i.</span>horas_totales, <span class="al">i.</span>estado,
+       <span class="al">i.</span>cantidad_modulos, <span class="al">i.</span>modalidad,
+       <span class="al">i.</span>nivel, <span class="al">i.</span>incluye_materiales,
+       <span class="al">p.</span>id <span class="kw">AS</span> participante_id, <span class="al">p.</span>rut,
+       <span class="al">p.</span>nombre_completo, <span class="al">p.</span>correo, <span class="al">p.</span>telefono
+<span class="kw">FROM</span> <span class="tb">inscripcion</span> <span class="al">i</span>
+<span class="kw">INNER JOIN</span> <span class="tb">tipo_inscripcion</span> <span class="al">t</span> <span class="kw">ON</span> <span class="al">i.</span>id_tipo = <span class="al">t.</span>id_tipo
+<span class="kw">INNER JOIN</span> <span class="tb">participante</span> <span class="al">p</span> <span class="kw">ON</span> <span class="al">i.</span>id_participante = <span class="al">p.</span>id</div>
+
+                        <div class="code-panel"><span class="cm">-- SQL_CONTAR_ACTIVAS_POR_TIPO (Regla R3)</span>
+<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*)
+<span class="kw">FROM</span> <span class="tb">inscripcion</span> <span class="al">i</span>
+<span class="kw">INNER JOIN</span> <span class="tb">tipo_inscripcion</span> <span class="al">t</span> <span class="kw">ON</span> <span class="al">i.</span>id_tipo = <span class="al">t.</span>id_tipo
+<span class="kw">WHERE</span> <span class="al">t.</span>descripcion = ? <span class="kw">AND</span> <span class="al">i.</span>estado &lt;&gt; 'Finalizada'</div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;" class="animate-stagger">
+                        <div class="card accent-left">
+                            <h3>1. Evita el problema de consultas N+1</h3>
+                            <p>En <strong>un solo viaje a MySQL</strong> reconstruimos la inscripción, su tipo y el objeto <code>Participante</code> completo, en vez de abrir una consulta extra por cada fila.</p>
+                        </div>
+                        <div class="card emerald-left">
+                            <h3>2. Integridad exacta (<code>FK NOT NULL</code>)</h3>
+                            <p>Toda inscripción exige un <code>id_tipo</code> y un <code>id_participante</code> válidos; no existen huérfanos, por lo que <code>INNER JOIN</code> es más directo y semántico que un <code>LEFT JOIN</code>.</p>
+                        </div>
+                        <div class="card accent-left">
+                            <h3>3. Hidratación polimórfica y filtro R3</h3>
+                            <p>Leer <code>t.descripcion AS tipo</code> permite decidir si instanciar <code>InscripcionCurso</code> o <code>InscripcionTaller</code> y contar cupos activos por nombre (<code>"Curso"</code> / <code>"Taller"</code>).</p>
+                        </div>
+                        <div class="card amber-left">
+                            <h3>4. Alias <code>i.</code>, <code>t.</code>, <code>p.</code> sin ambigüedad</h3>
+                            <p>Tanto <code>inscripcion</code> como <code>participante</code> tienen columna <code>id</code>; prefijar <code>i.id</code> y <code>p.id AS participante_id</code> evita errores de columna ambigua en el <code>ResultSet</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 9: CICLO DE ESTADOS (C6) Y CUPOS (R2/R3)
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">08 · Flujo de Estados y Reglas de Capacidad</span>
+                    <h2 class="slide-heading">Progresión estricta C6 y liberación de cupos R3</h2>
+                </div>
+
+                <div class="timeline animate-stagger">
+                    <div class="state-step">
+                        <span class="state-num">PASO 01 · INICIAL</span>
+                        <span class="state-name">Pendiente</span>
+                        <p style="font-size: 12px; color: var(--color-text-secondary);">Estado asignado automáticamente en el constructor de <code>Inscripcion</code>.</p>
+                        <span class="badge" style="align-self: flex-start;">Activa (ocupa cupo R3)</span>
+                    </div>
+                    <div class="state-step">
+                        <span class="state-num">PASO 02</span>
+                        <span class="state-name">Confirmada</span>
+                        <p style="font-size: 12px; color: var(--color-text-secondary);">Avance controlado vía <code>avanzarEstado()</code> y persistido con <code>actualizar()</code>.</p>
+                        <span class="badge" style="align-self: flex-start;">Activa (ocupa cupo R3)</span>
+                    </div>
+                    <div class="state-step">
+                        <span class="state-num">PASO 03</span>
+                        <span class="state-name">En curso</span>
+                        <p style="font-size: 12px; color: var(--color-text-secondary);">Imposible saltar estados ni retroceder; se valida contra <code>ESTADOS_ORDENADOS</code>.</p>
+                        <span class="badge" style="align-self: flex-start;">Activa (ocupa cupo R3)</span>
+                    </div>
+                    <div class="state-step final">
+                        <span class="state-num">PASO 04 · TERMINAL</span>
+                        <span class="state-name">Finalizada</span>
+                        <p style="font-size: 12px; color: var(--color-text-secondary);"><code>estaActiva()</code> retorna <code>false</code>. Un nuevo avance lanza <code>IllegalStateException</code>.</p>
+                        <span class="badge emerald" style="align-self: flex-start;">Libera cupo R3</span>
+                    </div>
+                </div>
+
+                <div class="grid-2 animate-stagger">
+                    <div class="card amber-left">
+                        <h3>Regla R2 — Límite por Participante</h3>
+                        <p>
+                            <code>inscripcionDAO.contarPorParticipante(id) &gt;= 3</code> bloquea la 4ª inscripción del mismo participante.
+                            También se verifica si en modo edición se reasigna la inscripción a otro participante distinto.
+                        </p>
+                    </div>
+                    <div class="card emerald-left">
+                        <h3>Regla R3 — Capacidad Activa por Tipo</h3>
+                        <p>
+                            <code>inscripcionDAO.contarActivasPorTipo(tipo)</code> filtra <code>estado &lt;&gt; 'Finalizada'</code>.
+                            Cuando un Curso o Taller llega a <strong>Finalizada</strong>, su cupo se libera automáticamente y se refleja en <code>lblCupos</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 10: CÁLCULO DE ARANCELES C2 (CHART.JS + FALLBACK)
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">09 · Polimorfismo y Facturación (C2 / C3)</span>
+                    <h2 class="slide-heading">Simulación comparativa de <code>calcularArancel()</code></h2>
+                    <p class="slide-subtitle">
+                        Ejemplo con un <strong>Curso de 4 módulos</strong> y un <strong>Taller de 10 horas</strong> mostrando el impacto de modalidad y materiales.
+                    </p>
+                </div>
+
+                <div class="grid-2-weighted">
+                    <div class="chart-card">
+                        <span class="eyebrow">Comparativa de Aranceles (CLP)</span>
+                        <div class="chart-wrap">
+                            <canvas id="arancelChart"></canvas>
+                            <div class="fallback-bars" id="arancelFallback">
+                                <div class="fallback-row"><span>Curso Online (4 mód.)</span><div class="fallback-track"><div class="fallback-fill" style="width: 85.7%;"></div></div><strong>$66.000</strong></div>
+                                <div class="fallback-row"><span>Curso Híbrido (4 mód.)</span><div class="fallback-track"><div class="fallback-fill" style="width: 93.5%;"></div></div><strong>$72.000</strong></div>
+                                <div class="fallback-row"><span>Curso Presencial (4 mód.)</span><div class="fallback-track"><div class="fallback-fill" style="width: 100%;"></div></div><strong>$77.000</strong></div>
+                                <div class="fallback-row"><span>Taller sin mat. (10 h)</span><div class="fallback-track"><div class="fallback-fill emerald" style="width: 51.9%;"></div></div><strong>$40.000</strong></div>
+                                <div class="fallback-row"><span>Taller con mat. (10 h)</span><div class="fallback-track"><div class="fallback-fill emerald" style="width: 67.5%;"></div></div><strong>$52.000</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;" class="animate-stagger">
+                        <div class="card accent-left">
+                            <h3>Fórmula <code>InscripcionCurso</code></h3>
+                            <p><code>40.000 + (8.000 × cantidadModulos)</code></p>
+                            <ul>
+                                <li><strong>Online</strong>: descuento <code>-$6.000</code> → 4 mód. = <strong>$66.000</strong></li>
+                                <li><strong>Hibrido</strong>: sin ajuste <code>$0</code> → 4 mód. = <strong>$72.000</strong></li>
+                                <li><strong>Presencial</strong>: recargo <code>+$5.000</code> → 4 mód. = <strong>$77.000</strong></li>
+                            </ul>
+                        </div>
+                        <div class="card emerald-left">
+                            <h3>Fórmula <code>InscripcionTaller</code></h3>
+                            <p><code>25.000 + (1.500 × horasTotales)</code></p>
+                            <ul>
+                                <li><strong>Sin materiales</strong>: <code>$0</code> → 10 h = <strong>$40.000</strong></li>
+                                <li><strong>Con materiales</strong>: recargo <code>+$12.000</code> → 10 h = <strong>$52.000</strong></li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <h3>Resumen Polimórfico (<code>Facturable</code>)</h3>
+                            <p><code>Inscripcion.generarResumenCobro()</code> combina plantilla común + <code>obtenerDetalleCalculo()</code> + <code>calcularArancel()</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 11: INTERFAZ JAVAFX Y STYLES.CSS
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content">
+                <div class="slide-header">
+                    <span class="eyebrow">10 · Interfaz Gráfica (JavaFX 21 + CSS)</span>
+                    <h2 class="slide-heading">Vista modular en <code>main-view.fxml</code> y estilos en <code>styles.css</code></h2>
+                </div>
+
+                <div class="grid-2 animate-stagger">
+                    <div class="card accent-left">
+                        <h3>Diseño funcional en <code>main-view.fxml</code></h3>
+                        <ul>
+                            <li><strong>Encabezado con cupos en vivo</strong>: <code>lblCupos</code> muestra <code>Cursos: X/15 | Talleres: Y/10</code>.</li>
+                            <li><strong>Pestaña Inscripciones</strong>: formulario lateral con paneles alternables <code>paneCurso</code> / <code>paneTaller</code>, tabla con arancel calculado y botones <em>Editar</em>, <em>Avanzar estado</em>, <em>Ver resumen cobro</em>, <em>Eliminar</em> y <em>Refrescar</em>.</li>
+                            <li><strong>Protección en edición (C5)</strong>: <code>txtCodigo</code> y <code>cbTipo</code> se deshabilitan al editar para preservar inmutabilidad.</li>
+                            <li><strong>Pestaña Participantes</strong>: CRUD completo sincronizado automáticamente con el <code>ComboBox</code> de inscripciones.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card emerald-left">
+                        <h3>Desacoplamiento visual en <code>styles.css</code></h3>
+                        <ul>
+                            <li>Se eliminaron todos los atributos <code>style="..."</code> inline del FXML y del controlador.</li>
+                            <li>Enlace declarativo en el <code>VBox</code> raíz mediante <code>stylesheets="@styles.css"</code>.</li>
+                            <li>Clases reutilizables: <code>.panel-formulario</code>, <code>.btn-primario</code>, <code>.btn-peligro</code> y barra inferior <code>.mensaje-barra</code>.</li>
+                            <li>Feedback dinámico limpio: <code>MainController.mostrarMensaje()</code> alterna solo las clases <code>mensaje-exito</code>, <code>mensaje-error</code> y <code>mensaje-info</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="code-panel"><span class="cm">// MainController.java — Feedback visual sin estilos inline</span>
+<span class="kw">private void</span> mostrarMensaje(String texto, TipoMensaje tipo) {
+    lblMensaje.setText(texto);
+    lblMensaje.getStyleClass().removeAll(<span class="tb">"mensaje-exito"</span>, <span class="tb">"mensaje-error"</span>, <span class="tb">"mensaje-info"</span>);
+    <span class="kw">switch</span> (tipo) { <span class="kw">case</span> EXITO -&gt; ... <span class="kw">case</span> ERROR -&gt; ... <span class="kw">case</span> INFO -&gt; ... }
+}</div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 12: DEMO EN VIVO Y CIERRE
+             ===================================================== -->
+        <section class="slide">
+            <div class="slide-content centered">
+                <span class="eyebrow">11 · Demostración y Cierre</span>
+                <h2 class="slide-heading">Guía de Demo en Vivo</h2>
+                <p class="slide-subtitle">
+                    Secuencia recomendada para validar cada requisito frente a la comisión evaluadora.
+                </p>
+
+                <div class="demo-grid animate-stagger">
+                    <div class="demo-step">
+                        <span class="demo-step-num">01 · BASE DE DATOS</span>
+                        <h3>Ejecutar Script SQL</h3>
+                        <p>Correr <code>scripts/impulso_pyme_mysql.sql</code> en MySQL 8 (puerto <code>3308</code>) para inicializar <code>impulso_pyme</code>.</p>
+                    </div>
+                    <div class="demo-step">
+                        <span class="demo-step-num">02 · PARTICIPANTES (C4)</span>
+                        <h3>Registrar Participante</h3>
+                        <p>Iniciar <code>Launcher.main</code>, crear un participante y verificar rechazo de RUT duplicado o formato inválido.</p>
+                    </div>
+                    <div class="demo-step">
+                        <span class="demo-step-num">03 · INSCRIPCIONES (C1/C2/C3)</span>
+                        <h3>Crear Curso y Taller</h3>
+                        <p>Registrar ambos tipos, observar cambio dinámico de campos, arancel en tabla y diálogo <em>Ver resumen cobro</em>.</p>
+                    </div>
+                    <div class="demo-step">
+                        <span class="demo-step-num">04 · INMUTABILIDAD (C5)</span>
+                        <h3>Editar Inscripción</h3>
+                        <p>Mostrar que <code>txtCodigo</code> y <code>cbTipo</code> quedan bloqueados y el estado actual se mantiene tras actualizar.</p>
+                    </div>
+                    <div class="demo-step">
+                        <span class="demo-step-num">05 · ESTADOS (C6)</span>
+                        <h3>Avanzar hasta Finalizada</h3>
+                        <p>Recorrer <code>Pendiente → Confirmada → En curso → Finalizada</code> y ver la liberación del cupo activo en <code>lblCupos</code>.</p>
+                    </div>
+                    <div class="demo-step">
+                        <span class="demo-step-num">06 · REGLAS R2 / R3</span>
+                        <h3>Probar Bloqueos</h3>
+                        <p>Intentar registrar una 4ª inscripción al mismo participante (R2) y eliminar un participante con inscripciones.</p>
+                    </div>
+                </div>
+
+                <div class="badge-row" style="margin-top: 6px;">
+                    <span class="badge emerald">¡Gracias por su atención!</span>
+                    <span class="badge">Cristóbal Gómez · Matías Franco</span>
+                    <span class="badge amber">Espacio para preguntas</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Controles de Navegación -->
+    <div class="nav-controls" id="navControls">
+        <button class="nav-btn" type="button" onclick="prevSlide()" title="Anterior (←)">←</button>
+        <span class="slide-counter"><span id="current">1</span> / <span id="total">12</span></span>
+        <button class="nav-btn" type="button" onclick="nextSlide()" title="Siguiente (→ / Espacio)">→</button>
+        <span class="nav-sep"></span>
+        <button class="nav-btn" type="button" onclick="toggleFullscreen()" title="Pantalla completa (F)">⛶</button>
+        <button class="nav-btn" type="button" onclick="window.print()" title="Exportar a PDF (Ctrl+P)">PDF</button>
+    </div>
+
+    <script>
+        let current = 1;
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        document.getElementById('total').textContent = total;
+
+        function showSlide(n) {
+            if (n < 1) n = 1;
+            if (n > total) n = total;
+            current = n;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === n - 1);
+            });
+            document.getElementById('current').textContent = n;
+            document.getElementById('progressBar').style.width = ((n / total) * 100) + '%';
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(1);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(total);
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('#navControls') || e.target.closest('button') || e.target.closest('a')) {
+                return;
+            }
+            nextSlide();
+        });
+
+        function initArancelChart() {
+            const canvas = document.getElementById('arancelChart');
+            const fallback = document.getElementById('arancelFallback');
+            if (typeof Chart === 'undefined' || !canvas) {
+                if (canvas) canvas.style.display = 'none';
+                if (fallback) fallback.style.display = 'flex';
+                return;
+            }
+            const styles = getComputedStyle(document.documentElement);
+            const blue = styles.getPropertyValue('--color-primary-light').trim();
+            const cyan = styles.getPropertyValue('--color-accent').trim();
+            const primary = styles.getPropertyValue('--color-primary').trim();
+            const emerald = styles.getPropertyValue('--color-success').trim();
+            const emeraldLight = styles.getPropertyValue('--color-success-light').trim();
+            const textMuted = styles.getPropertyValue('--color-text-muted').trim();
+            const gridColor = 'rgba(255, 255, 255, 0.08)';
+
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Curso Online\n(4 mód.)',
+                        'Curso Hibrido\n(4 mód.)',
+                        'Curso Presencial\n(4 mód.)',
+                        'Taller s/mat.\n(10 h)',
+                        'Taller c/mat.\n(10 h)'
+                    ],
+                    datasets: [{
+                        label: 'Arancel CLP',
+                        data: [66000, 72000, 77000, 40000, 52000],
+                        backgroundColor: [cyan, blue, primary, emerald, emeraldLight],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ' $' + ctx.parsed.y.toLocaleString('es-CL')
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textMuted, font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 90000,
+                            grid: { color: gridColor },
+                            ticks: {
+                                color: textMuted,
+                                callback: (v) => '$' + (v / 1000) + 'k'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        showSlide(1);
+        initArancelChart();
+    </script>
+</body>
+</html>
